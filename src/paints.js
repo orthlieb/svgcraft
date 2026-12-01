@@ -429,9 +429,12 @@ function adoptGradients(roots) {
 }
 
 // ---- patterns -----------------------------------------------------------------
-// A paint pattern is { id, name, w, h, svg, scale, angle }: svg is the tile's
-// markup, drawn in 0..w × 0..h. Built-in tiles draw in currentColor, so the
-// paint's colour is their ink (the <pattern> carries it as `color`). As with
+// A paint pattern is { id, name, w, h, svg, scale, angle, withShape, bg }:
+// svg is the tile's markup, drawn in 0..w × 0..h. Built-in tiles draw in
+// currentColor, so the paint's colour is their ink (the <pattern> carries
+// it as `color`). bg, if set, is a colour filling the tile behind them
+// (a rect marked data-sc-bg, the first thing in the <pattern>); without it
+// the gaps are see-through. As with
 // gradients, each shape gets a <pattern> of its own (data-sc-pat), in its own
 // coordinates and starting at its top-left corner, so it travels with it.
 const BUILTIN_PATTERNS = [
@@ -478,12 +481,17 @@ function patFor(el, attr) {
   const p = document.getElementById(urlId(getComputedStyle(el)[attr]));
   if (!p || p.localName !== 'pattern' || !p.hasAttribute('data-sc-pat')) return null;
   const n = (k, d) => parseFloat(p.getAttribute(k)) || d;
+  const back = p.querySelector(':scope > [data-sc-bg]');
   return {
     id: p.getAttribute('data-sc-pat'),
     name: p.getAttribute('data-name') || 'Pattern',
     w: n('width', 10),
     h: n('height', 10),
-    svg: p.innerHTML,
+    svg: [...p.childNodes]
+      .filter((c) => c !== back)
+      .map((c) => (c.nodeType === 1 ? c.outerHTML : c.textContent))
+      .join(''),
+    bg: back ? hex(back.getAttribute('fill')) : null,
     scale: n('data-scale', 1),
     angle: parseFloat(p.getAttribute('data-angle')) || 0,
     withShape: p.hasAttribute('data-with-shape'),
@@ -541,7 +549,8 @@ function setPatPaint(el, attr, model, ink) {
   }))
     p.setAttribute(k, v);
   p.toggleAttribute('data-with-shape', !!model.withShape);
-  if (p.innerHTML !== model.svg) p.innerHTML = model.svg;
+  const inner = patBack(model) + model.svg;
+  if (p.innerHTML !== inner) p.innerHTML = inner;
   el.style?.removeProperty(attr);
   el.setAttribute(attr, `url(#${p.id})`);
 }
@@ -567,12 +576,18 @@ function syncPatterns(els) {
     }
 }
 
+// The rect behind a pattern's tile, in its background colour, or nothing.
+const patBack = (model) =>
+  model.bg
+    ? `<rect data-sc-bg="" width="${f(model.w)}" height="${f(model.h)}" fill="${model.bg}"/>`
+    : '';
+
 // A CSS background showing the tile, for chips and the Patterns library.
 function patCss(p, ink, px = 1) {
   const s = (p.scale || 1) * px;
   const svg =
     `<svg xmlns="${NS}" width="${f(p.w * s)}" height="${f(p.h * s)}" ` +
-    `viewBox="0 0 ${f(p.w)} ${f(p.h)}" color="${ink}">${p.svg}</svg>`;
+    `viewBox="0 0 ${f(p.w)} ${f(p.h)}" color="${ink}">${patBack(p)}${p.svg}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0 / ${f(p.w * s)}px ${f(p.h * s)}px repeat`;
 }
 

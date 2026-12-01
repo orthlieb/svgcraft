@@ -316,6 +316,8 @@ function applyLibPat(p, e) {
     scale: cur?.scale || 1,
     angle: cur?.angle || 0,
     withShape: !!cur?.withShape,
+    // A background picked for the pattern stays when you pick another.
+    bg: cur?.bg || null,
   };
   state[k + 'Grad'] = null;
   state[k + 'On'] = true;

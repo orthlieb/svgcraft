@@ -3913,9 +3913,9 @@
             <figure>
               <img
                 src="docs/help/patterns.png"
-                alt="The pattern editor in Properties' Fill, with Crosshatch picked"
+                alt="The pattern editor in Properties' Fill: Crosshatch in dark blue on a yellow background"
                 width="263"
-                height="397"
+                height="457"
                 loading="lazy"
               />
             </figure>
@@ -3931,7 +3931,8 @@
                 Pattern.
               </li>
               <li>
-                Adjust it in the pattern editor: <strong>Scale</strong>, <strong>Angle</strong>,
+                Adjust it in the pattern editor: its <strong>Colour</strong> and
+                <strong>Background</strong>, <strong>Scale</strong>, <strong>Angle</strong>,
                 <strong>Stretch with shape</strong>, or another pattern: click the pattern's name
                 for the library's tiles (the same ones as the Libraries window's Patterns, which
                 marks the one in use). <strong>Custom…</strong> opens that window, to make and
@@ -3947,6 +3948,19 @@
                 loading="lazy"
               />
             </figure>
+            <h4>Colours</h4>
+            <ul>
+              <li>
+                <strong>Colour</strong>: the pattern's ink, with a colour picker and a hex (or RGB)
+                field. It's the paint's own colour, so the palette and Appearance's colour field
+                change it too. The built-in patterns draw in it.
+              </li>
+              <li>
+                <strong>Background</strong>: tick it to fill behind the pattern, and pick its colour
+                (or type it). Off, the gaps between the stripes, dots or lines are see-through.
+                Picking another pattern keeps the background.
+              </li>
+            </ul>
             <h4>Stretch with shape</h4>
             <ul>
               <li>
@@ -3972,7 +3986,8 @@
             <ul>
               <li>
                 The built-ins (stripes, diagonal, dots, grid, checks, crosshatch, waves, bricks,
-                triangles) are drawn in the paint's colour, so changing the colour re-inks them.
+                triangles) are drawn in the paint's colour, so changing the colour re-inks them. A
+                pattern of your own keeps its colours; Background still fills behind it.
               </li>
               <li>The tiles start at the shape's top-left corner.</li>
               <li>
@@ -3981,7 +3996,10 @@
                 <code>patternTransform</code> undoes the shape's scale and skew, and is kept so as
                 the shape changes.
               </li>
-              <li>Patterns export as plain SVG.</li>
+              <li>
+                Patterns export as plain SVG. The background is a rectangle the size of the tile,
+                first inside the <code>&lt;pattern&gt;</code>.
+              </li>
             </ul>
           </article>
           <article id="libraries" data-find>

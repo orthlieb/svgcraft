@@ -2183,6 +2183,33 @@
                     <button id="sc-pat-pick"></button>
                   </div>
                   <div class="sc-pat-preview" id="sc-pat-preview"></div>
+                  <!-- The pattern's ink (the paint's own colour) and what's behind it. -->
+                  <div class="sc-gstop-row sc-pat-colour">
+                    <span class="sc-pat-label">Colour</span>
+                    <input id="sc-pat-ink" type="color" aria-label="Pattern colour" />
+                    <input
+                      id="sc-pat-ink-hex"
+                      class="sc-hex"
+                      aria-label="Pattern colour hex"
+                      data-tip="Hex (#001122) or RGB (233, 244, 235)"
+                      spellcheck="false"
+                    />
+                  </div>
+                  <div class="sc-gstop-row sc-pat-colour">
+                    <label
+                      class="sc-check sc-pat-label"
+                      data-tip="Fill behind the pattern. Off: its gaps are see-through"
+                      ><input type="checkbox" id="sc-pat-bg-on" /> Background</label
+                    >
+                    <input id="sc-pat-bg" type="color" aria-label="Pattern background colour" />
+                    <input
+                      id="sc-pat-bg-hex"
+                      class="sc-hex"
+                      aria-label="Pattern background hex"
+                      data-tip="Hex (#001122) or RGB (233, 244, 235)"
+                      spellcheck="false"
+                    />
+                  </div>
                   <div class="sc-gstop-row">
                     <label class="sc-field" data-tip="Pattern scale"
                       ><span class="sc-scrub">Scale</span
@@ -2213,8 +2240,8 @@
                     ><input type="checkbox" id="sc-pat-with" /> Stretch with shape</label
                   >
                   <p class="sc-hint">
-                    The paint's colour inks the built-in patterns. Pick another above; its Custom…
-                    makes and manages patterns.
+                    Colour inks the built-in patterns; Background fills behind them. Pick another
+                    pattern above; its Custom… makes and manages patterns.
                   </p>
                 </div>
               </div>
