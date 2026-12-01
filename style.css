@@ -4382,6 +4382,10 @@ body.sc-no-doc .sc-tools {
 .sc-paintpop-colour input[type='number'] {
   width: 52px;
 }
+/* Pattern colours: Foreground / Background, their names lined up. */
+.sc-paintpop-labelled > :first-child {
+  min-width: 96px;
+}
 
 /* Properties → Appearance: the fill and stroke (the old Color panel). */
 .sc-appearance {

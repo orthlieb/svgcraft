@@ -234,6 +234,52 @@ const ppCustom = (tab, tip) => {
   return f;
 };
 
+// A labelled colour: a picker and a hex field. With `optional`, a tick box
+// first turns it on or off (off: null, see-through).
+function ppColourRow(label, value, set, optional = false) {
+  const row = document.createElement('div');
+  row.className = 'sc-paintpop-colour sc-paintpop-labelled';
+  const name = document.createElement(optional ? 'label' : 'span');
+  name.className = optional ? 'sc-check' : 'sc-paintpop-label';
+  const pick = document.createElement('input');
+  pick.type = 'color';
+  pick.value = value || ppLastBg;
+  pick.setAttribute('aria-label', label);
+  const hx = document.createElement('input');
+  hx.type = 'text';
+  hx.className = 'sc-hex';
+  hx.value = value || '';
+  hx.placeholder = 'None';
+  hx.spellcheck = false;
+  hx.setAttribute('aria-label', `${label} hex`);
+  hx.dataset.tip = 'Hex (#001122) or RGB (233, 244, 235)';
+  const go = (c) => {
+    if (optional && c) ppLastBg = c;
+    set(c);
+  };
+  if (optional) {
+    const on = document.createElement('input');
+    on.type = 'checkbox';
+    on.checked = !!value;
+    on.setAttribute('aria-label', `${label} on`);
+    on.addEventListener('change', () => go(on.checked ? pick.value : null));
+    name.append(on, ` ${label}`);
+    name.dataset.tip = 'Fill behind the pattern. Off: its gaps are see-through';
+  } else name.textContent = label;
+  pick.addEventListener('change', () => go(pick.value));
+  hx.addEventListener('change', () => {
+    const t = hx.value.trim();
+    if (optional && (!t || /^none$/i.test(t))) return go(null);
+    const v = parseColour(t);
+    if (v) go(v);
+    else hx.value = value || '';
+  });
+  row.append(name, pick, hx);
+  return row;
+}
+// The background colour last picked, offered when Background goes on.
+let ppLastBg = '#ffffff';
+
 function renderPaintPop() {
   const { k, mode } = paintPopFor;
   // Redrawn as the paint changes: the control that had the keyboard keeps it.
@@ -336,12 +382,28 @@ function renderPaintPop() {
       ppCustom('gradients', 'Make, save and manage gradients in the Libraries window'),
     );
   } else {
+    // The patterns, drawn in this paint's colours, then the colours: they
+    // belong to the paint, not the pattern, so another pattern keeps them.
     const p = state[k + 'Pat'];
+    const thumb = (x) =>
+      `${patCss({ ...x, scale: 1, bg: p?.bg || null }, state[k], 1.5)}, var(--field)`;
     out.push(
       ppGrid(
-        lib.patterns.map((x) =>
-          ppTile(x.name, libPatThumb(x), () => applyLibPat(x), p?.id === x.id),
-        ),
+        lib.patterns.map((x) => ppTile(x.name, thumb(x), () => applyLibPat(x), p?.id === x.id)),
+      ),
+      ppColourRow('Foreground', state[k], (c) => {
+        state[k] = c;
+        styleChanged(k, true);
+      }),
+      ppColourRow(
+        'Background',
+        p?.bg || null,
+        (c) => {
+          if (!state[k + 'Pat']) return;
+          state[k + 'Pat'].bg = c;
+          styleChanged(k, true);
+        },
+        true,
       ),
       ppCustom('patterns', 'Make and manage patterns in the Libraries window'),
     );
