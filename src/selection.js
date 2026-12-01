@@ -73,7 +73,18 @@ function markLayers() {
       if (on) first ||= li;
     }
   // The selection's row in view.
-  first?.scrollIntoView({ block: 'nearest' });
+  revealSelRow(first);
+}
+
+// Scroll the selection's row into view, but only when the selection has
+// changed since it was last shown: a redraw for anything else (hiding or
+// showing a layer, renaming, an edit) leaves the list where it was.
+let revealedSel = [];
+function revealSelRow(row) {
+  const same =
+    revealedSel.length === state.sel.length && revealedSel.every((el, i) => el === state.sel[i]);
+  revealedSel = state.sel.slice();
+  if (!same) row?.scrollIntoView({ block: 'nearest' });
 }
 
 // Appearance's blend mode and the Layers panel's lock buttons follow the selection.
@@ -371,6 +382,8 @@ function renderLayers() {
   const focused = ol.contains(document.activeElement)
     ? document.activeElement.closest('li')?.layerEl
     : null;
+  // Emptying the list would reset its scroll: keep where it was.
+  const top = ol.scrollTop;
   ol.replaceChildren();
   if (!items().length) {
     const li = document.createElement('li');
@@ -392,6 +405,7 @@ function renderLayers() {
     }
   };
   walk(doc, 0);
+  ol.scrollTop = top;
   // One row takes Tab (the selected one, else the top), the arrows the rest;
   // the selection's row is scrolled into view.
   const rowsNow = [...ol.children].filter((r) => r.layerEl);
@@ -403,7 +417,7 @@ function renderLayers() {
     if (home !== back) home.tabIndex = -1;
     back.focus({ preventScroll: true });
   }
-  rowsNow.find((r) => r.classList.contains('sel'))?.scrollIntoView({ block: 'nearest' });
+  revealSelRow(rowsNow.find((r) => r.classList.contains('sel')));
   fillThumbs(ol);
   syncLayerHead();
   syncLayersTools();

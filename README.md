@@ -2532,7 +2532,8 @@ part of it.
   is hidden.
 - **The selection's row stays in view.** Select an object on the canvas
   and its row scrolls into view; if it's inside a folded folder, the
-  folder opens to show it.
+  folder opens to show it. Only a new selection scrolls the list: hiding
+  or showing a layer, or any other change, leaves it where it is.
 - **Imported SVGs** arrive as a folder named after the file, with one row
   per shape inside it.
 
