@@ -538,6 +538,17 @@ export default [
       await h.page.click('#sc-pat-pick');
       await h.page.waitForSelector('#sc-libpick-pop:not([hidden])');
       await h.shot(['#sc-libpick-pop', '#sc-pat-pick'], { pad: 8, name: 'patterns-picker' });
+      await h.page.keyboard.press('Escape');
+      // The Fill dropdown of a drawing tool, on Pattern: the tiles in this
+      // paint's colours, and the colours under them.
+      await h.page.keyboard.press('r');
+      await h.page.click('.sc-paintbtn[data-paint="fill"]');
+      await h.page.locator('#sc-paintpop [data-mode="pattern"]').click();
+      await h.page.waitForTimeout(200);
+      await h.shot(['#sc-paintpop', '.sc-paintbtn[data-paint="fill"]'], {
+        pad: 8,
+        name: 'patterns-colours',
+      });
     },
   },
   {

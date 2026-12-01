@@ -1214,7 +1214,8 @@ Scale, rotate and skew the selection by hand or by exact numbers.
   line that isn't rotated takes its new size into its own geometry. Paths,
   groups and rotated shapes keep a transform, and their stroke widths are
   divided by the scale (by its average, when it's more one way than the
-  other). To scale strokes as well, use **File → Art Size…**.
+  other), so the width shown in Appearance stays the same. To scale
+  strokes as well, use **File → Art Size…**.
 - Browsers keep Ctrl+T and Ctrl+Shift+T for their tabs, so these shortcuts
   use Alt.
 - Warp isn't included.
@@ -1932,7 +1933,10 @@ Set how outlines look: thickness, position, ends, corners and dashes.
 
 #### Settings
 
-- **Width**: the thickness, in px.
+- **Width**: the thickness, in px, as it looks on the page. A shape that's
+  scaled, or inside a scaled group, shows its stroke's width on the page,
+  not the number stored in its own coordinates; a width you type is drawn
+  at that size. So strokes that look the same read the same.
 - **Align**: **Inside**, **Center** or **Outside**, for closed shapes
   (rectangles, ellipses, polygons and closed paths).
 - **Caps**: butt, round or square line ends.
@@ -1983,9 +1987,10 @@ Fill or stroke a shape with a repeating tile: stripes, dots, bricks, or a
 tile you make.
 
 1. Pick one from **Fill** (or **Stroke**) → **Pattern** in a drawing
-   tool's options bar, or select a shape and, in Properties →
+   tool's options bar, and choose its **Foreground** and **Background**
+   colours under the tiles. Or select a shape and, in Properties →
    **Appearance**, set the paint's **Type** to Pattern.
-2. Adjust it in the pattern editor: its **Colour** and **Background**,
+2. Adjust it in the pattern editor: its **Foreground** and **Background**,
    **Scale**, **Angle**, **Stretch with shape**, or another pattern: click
    the pattern's name for the library's tiles (the same ones as the
    Libraries window's Patterns, which marks the one in use). **Custom…**
@@ -1995,12 +2000,18 @@ tile you make.
 
 #### Colours
 
-- **Colour**: the pattern's ink, with a colour picker and a hex (or RGB)
-  field. It's the paint's own colour, so the palette and Appearance's
+![The Fill dropdown on Pattern: the tiles in dark blue on yellow, with Foreground and Background under them](docs/help/patterns-colours.png)
+
+The colours are the paint's, not the pattern's: pick another pattern and
+it keeps them. Set them in the Fill (or Stroke) dropdown under the tiles,
+or in the pattern editor.
+
+- **Foreground**: the pattern's ink, with a colour picker and a hex (or
+  RGB) field. It's the paint's own colour, so the palette and Appearance's
   colour field change it too. The built-in patterns draw in it.
 - **Background**: tick it to fill behind the pattern, and pick its colour
   (or type it). Off, the gaps between the stripes, dots or lines are
-  see-through. Picking another pattern keeps the background.
+  see-through.
 
 #### Stretch with shape
 
@@ -2167,7 +2178,9 @@ what's selected.
 2. Choose how it paints: **None**, **Colour**, **Gradient** or **Pattern**.
 3. For a colour, click one of **This drawing**'s colours (the ones it
    already uses, most used first) or a **Swatch**, or type a hex code and
-   its alpha. For a gradient or a pattern, click one of its tiles.
+   its alpha. For a gradient or a pattern, click one of its tiles. A
+   pattern's **Foreground** and **Background** colours are right under its
+   tiles, which show in them.
 4. Draw: the new shape has it. The shape you just drew stays selected, so a
    change goes on it too.
 

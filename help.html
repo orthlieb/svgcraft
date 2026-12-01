@@ -2561,8 +2561,8 @@
                 Scaling leaves strokes the width you set. A rectangle, ellipse, circle or line that
                 isn't rotated takes its new size into its own geometry. Paths, groups and rotated
                 shapes keep a transform, and their stroke widths are divided by the scale (by its
-                average, when it's more one way than the other). To scale strokes as well, use
-                <strong>File → Art Size…</strong>.
+                average, when it's more one way than the other), so the width shown in Appearance
+                stays the same. To scale strokes as well, use <strong>File → Art Size…</strong>.
               </li>
               <li>
                 Browsers keep Ctrl+T and Ctrl+Shift+T for their tabs, so these shortcuts use Alt.
@@ -3831,7 +3831,12 @@
             </ol>
             <h4>Settings</h4>
             <ul>
-              <li><strong>Width</strong>: the thickness, in px.</li>
+              <li>
+                <strong>Width</strong>: the thickness, in px, as it looks on the page. A shape
+                that's scaled, or inside a scaled group, shows its stroke's width on the page, not
+                the number stored in its own coordinates; a width you type is drawn at that size. So
+                strokes that look the same read the same.
+              </li>
               <li>
                 <strong>Align</strong>: <strong>Inside</strong>, <strong>Center</strong> or
                 <strong>Outside</strong>, for closed shapes (rectangles, ellipses, polygons and
@@ -3915,7 +3920,7 @@
                 src="docs/help/patterns.png"
                 alt="The pattern editor in Properties' Fill: Crosshatch in dark blue on a yellow background"
                 width="263"
-                height="457"
+                height="472"
                 loading="lazy"
               />
             </figure>
@@ -3926,12 +3931,13 @@
             <ol>
               <li>
                 Pick one from <strong>Fill</strong> (or <strong>Stroke</strong>) →
-                <strong>Pattern</strong> in a drawing tool's options bar, or select a shape and, in
-                Properties → <strong>Appearance</strong>, set the paint's <strong>Type</strong> to
-                Pattern.
+                <strong>Pattern</strong> in a drawing tool's options bar, and choose its
+                <strong>Foreground</strong> and <strong>Background</strong> colours under the tiles.
+                Or select a shape and, in Properties → <strong>Appearance</strong>, set the paint's
+                <strong>Type</strong> to Pattern.
               </li>
               <li>
-                Adjust it in the pattern editor: its <strong>Colour</strong> and
+                Adjust it in the pattern editor: its <strong>Foreground</strong> and
                 <strong>Background</strong>, <strong>Scale</strong>, <strong>Angle</strong>,
                 <strong>Stretch with shape</strong>, or another pattern: click the pattern's name
                 for the library's tiles (the same ones as the Libraries window's Patterns, which
@@ -3949,16 +3955,29 @@
               />
             </figure>
             <h4>Colours</h4>
+            <figure>
+              <img
+                src="docs/help/patterns-colours.png"
+                alt="The Fill dropdown on Pattern: the tiles in dark blue on yellow, with Foreground and Background under them"
+                width="336"
+                height="282"
+                loading="lazy"
+              />
+            </figure>
+            <p>
+              The colours are the paint's, not the pattern's: pick another pattern and it keeps
+              them. Set them in the Fill (or Stroke) dropdown under the tiles, or in the pattern
+              editor.
+            </p>
             <ul>
               <li>
-                <strong>Colour</strong>: the pattern's ink, with a colour picker and a hex (or RGB)
-                field. It's the paint's own colour, so the palette and Appearance's colour field
-                change it too. The built-in patterns draw in it.
+                <strong>Foreground</strong>: the pattern's ink, with a colour picker and a hex (or
+                RGB) field. It's the paint's own colour, so the palette and Appearance's colour
+                field change it too. The built-in patterns draw in it.
               </li>
               <li>
                 <strong>Background</strong>: tick it to fill behind the pattern, and pick its colour
                 (or type it). Off, the gaps between the stripes, dots or lines are see-through.
-                Picking another pattern keeps the background.
               </li>
             </ul>
             <h4>Stretch with shape</h4>
@@ -4217,7 +4236,9 @@
               <li>
                 For a colour, click one of <strong>This drawing</strong>'s colours (the ones it
                 already uses, most used first) or a <strong>Swatch</strong>, or type a hex code and
-                its alpha. For a gradient or a pattern, click one of its tiles.
+                its alpha. For a gradient or a pattern, click one of its tiles. A pattern's
+                <strong>Foreground</strong> and <strong>Background</strong> colours are right under
+                its tiles, which show in them.
               </li>
               <li>
                 Draw: the new shape has it. The shape you just drew stays selected, so a change goes

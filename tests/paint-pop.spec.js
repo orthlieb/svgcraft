@@ -89,6 +89,47 @@ test('a gradient or a pattern from the dropdown goes on the shape just drawn', a
   );
 });
 
+test('picking a pattern, its foreground and background are chosen right there', async ({
+  page,
+}) => {
+  // The circle selected, with the Rectangle tool still on (its Fill button).
+  await page.evaluate(() => {
+    const s = window.svgcraft;
+    s.state.sel = [document.getElementById('b')];
+    s.readStyle(s.state.sel[0]);
+  });
+  await fillBtn(page).click();
+  await pop(page).locator('[data-mode="pattern"]').click();
+  await pop(page).locator('.sc-paintpop-tile[aria-label="Stripes"]').click();
+  const fg = pop(page).locator('[aria-label="Foreground hex"]');
+  const bgOn = pop(page).locator('[aria-label="Background on"]');
+  const bg = pop(page).locator('[aria-label="Background hex"]');
+  // The foreground is the paint's colour; no background yet.
+  await expect(fg).toHaveValue('#dc2626');
+  await expect(bgOn).not.toBeChecked();
+  await fg.fill('#1e3a8a');
+  await fg.press('Enter');
+  await bg.fill('#fde68a');
+  await bg.press('Enter');
+  const def = () =>
+    page.evaluate(() => {
+      const id = document.getElementById('b').getAttribute('fill').slice(5, -1);
+      const p = document.getElementById(id);
+      return { color: p.getAttribute('color'), html: p.innerHTML };
+    });
+  expect(await def()).toMatchObject({ color: '#1e3a8a' });
+  expect((await def()).html).toContain('fill="#fde68a"');
+  await expect(pop(page).locator('[aria-label="Background on"]')).toBeChecked();
+  // They're the paint's, not the pattern's: another pattern keeps them.
+  await pop(page).locator('.sc-paintpop-tile[aria-label="Dots"]').click();
+  expect(await def()).toMatchObject({ color: '#1e3a8a' });
+  expect((await def()).html).toContain('fill="#fde68a"');
+  expect((await def()).html).toContain('<circle');
+  // Background off: see-through.
+  await pop(page).locator('[aria-label="Background on"]').uncheck();
+  expect((await def()).html).not.toContain('data-sc-bg');
+});
+
 test('Appearance’s hex is empty for a gradient or no paint, and typing one makes it solid', async ({
   page,
 }) => {
