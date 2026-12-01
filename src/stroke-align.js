@@ -11,9 +11,27 @@
 // is kept in step by syncStrokeAlign(). data-stroke-align records the
 // choice. Only closed shapes can be aligned.
 const alignOf = (t) => t.getAttribute?.('data-stroke-align') || 'center';
-// The stroke width as set (half the drawn width when aligned).
+// The stroke width as set (half the drawn width when aligned), in the
+// shape's own units.
 const strokeW = (t) =>
   (parseFloat(getComputedStyle(t).strokeWidth) || 0) / (alignOf(t) === 'center' ? 1 : 2);
+// How much the shape's transforms (its own and its groups') widen its
+// stroke on the page: the average scale (the square root of the area
+// scale), or 1 for a stroke that doesn't scale. The width fields show and
+// set widths as they look on the page: stroke-width is that divided by it.
+function strokeScale(t) {
+  if (getComputedStyle(t).vectorEffect === 'non-scaling-stroke') return 1;
+  let M;
+  try {
+    M = fullM(t);
+  } catch {
+    return 1;
+  }
+  const k = Math.sqrt(Math.abs(M.a * M.d - M.b * M.c));
+  return isFinite(k) && k > 1e-9 ? k : 1;
+}
+// The width as it looks on the page.
+const pageStrokeW = (t) => strokeW(t) * strokeScale(t);
 function closedShape(t) {
   if (['rect', 'circle', 'ellipse', 'polygon'].includes(t.localName)) return true;
   if (t.localName !== 'path') return false;

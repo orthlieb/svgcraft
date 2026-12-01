@@ -1214,7 +1214,8 @@ Scale, rotate and skew the selection by hand or by exact numbers.
   line that isn't rotated takes its new size into its own geometry. Paths,
   groups and rotated shapes keep a transform, and their stroke widths are
   divided by the scale (by its average, when it's more one way than the
-  other). To scale strokes as well, use **File → Art Size…**.
+  other), so the width shown in Appearance stays the same. To scale
+  strokes as well, use **File → Art Size…**.
 - Browsers keep Ctrl+T and Ctrl+Shift+T for their tabs, so these shortcuts
   use Alt.
 - Warp isn't included.
@@ -1932,7 +1933,10 @@ Set how outlines look: thickness, position, ends, corners and dashes.
 
 #### Settings
 
-- **Width**: the thickness, in px.
+- **Width**: the thickness, in px, as it looks on the page. A shape that's
+  scaled, or inside a scaled group, shows its stroke's width on the page,
+  not the number stored in its own coordinates; a width you type is drawn
+  at that size. So strokes that look the same read the same.
 - **Align**: **Inside**, **Center** or **Outside**, for closed shapes
   (rectangles, ellipses, polygons and closed paths).
 - **Caps**: butt, round or square line ends.

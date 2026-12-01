@@ -189,8 +189,10 @@ function applyStyle(el, key) {
       setPaintAttr(t, `${key}-opacity`, f(state[key + 'A']), 1);
       linkSwatch(t, key);
     } else if (key === 'width') {
+      // The width set is as it looks on the page: in the shape's own units
+      // it's divided by the scale it's drawn at.
       const k = alignOf(t) === 'center' ? 1 : 2;
-      setPaintAttr(t, 'stroke-width', f(state.strokeWidth * k));
+      setPaintAttr(t, 'stroke-width', f((state.strokeWidth * k) / strokeScale(t)));
       refreshDash(t);
     } else if (key === 'align') {
       if (t.localName !== 'g') setStrokeAlign(t, state.strokeAlign);
@@ -248,7 +250,8 @@ function readStyle(el) {
       state[k + 'Swatch'] =
         shape.getAttribute(`data-sc-${k}-swatch`) || el.getAttribute(`data-sc-${k}-swatch`);
     state.gradStop = 0;
-    state.strokeWidth = strokeW(shape);
+    // As it looks on the page, whatever the shape's (or its groups') scale.
+    state.strokeWidth = +f(pageStrokeW(shape));
     state.strokeAlign = alignOf(shape);
     state.cap = cs.strokeLinecap || 'butt';
     state.join = cs.strokeLinejoin || 'miter';
@@ -259,7 +262,7 @@ function readStyle(el) {
     else if (!dd && raw)
       state.dashPat = raw
         .split(/[\s,]+/)
-        .map((v) => Math.round((parseFloat(v) / Math.max(state.strokeWidth, 0.25)) * 100) / 100);
+        .map((v) => Math.round((parseFloat(v) / Math.max(strokeW(shape), 0.25)) * 100) / 100);
   }
   syncStyleUI();
   syncLayerHead();
