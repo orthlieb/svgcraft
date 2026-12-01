@@ -526,6 +526,12 @@ export default [
       await h.page.click('[aria-label="Fill type"] [data-kind="pattern"]');
       await h.page.click('#sc-pat-pick');
       await h.page.click('#sc-libpick-pop .sc-libpick-tile[data-id="crosshatch"]');
+      // Ink and a background behind it.
+      await h.page.fill('#sc-pat-ink-hex', '#1e3a8a');
+      await h.page.press('#sc-pat-ink-hex', 'Enter');
+      await h.page.check('#sc-pat-bg-on');
+      await h.page.fill('#sc-pat-bg-hex', '#fde68a');
+      await h.page.press('#sc-pat-bg-hex', 'Enter');
       await h.page.click('[data-fold="stroke"]');
       await h.shot('#sc-appearance', { pad: 6 });
       await h.page.click('[data-fold="stroke"]');

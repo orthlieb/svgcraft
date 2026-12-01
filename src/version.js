@@ -2,4 +2,4 @@
 // scripts/gen-version.mjs. src/update.js compares it with the server's.
 'use strict';
 
-const APP_VERSION = '2f5d90344e3c';
+const APP_VERSION = '567a83a7a960';

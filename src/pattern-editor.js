@@ -20,10 +20,20 @@ function renderPatEditor() {
     const el = $(sel);
     if (document.activeElement !== el) el.value = v;
   };
+  // Colour: the paint's own, which inks the built-ins; Background: behind.
+  const ink = hex(state[state.active]);
+  set('#sc-pat-ink', ink);
+  set('#sc-pat-ink-hex', ink);
+  $('#sc-pat-bg-on').checked = !!p.bg;
+  set('#sc-pat-bg', p.bg || patBgLast);
+  set('#sc-pat-bg-hex', p.bg || '');
+  $('#sc-pat-bg-hex').placeholder = 'None';
   set('#sc-pat-scale', Math.round((p.scale || 1) * 100));
   set('#sc-pat-angle', Math.round(p.angle || 0));
   $('#sc-pat-with').checked = !!p.withShape;
 }
+// The background colour last picked, offered again when Background goes on.
+let patBgLast = '#ffffff';
 function editPat(fn, final = true) {
   const p = activePat();
   if (!p) return;
@@ -39,6 +49,40 @@ function wirePatEditor() {
     pick: (x, e) => applyLibPat(x, e),
     manage: () => openLibraries('patterns'),
     manageTip: 'Make and manage patterns in the Libraries window',
+  });
+  // The ink is the paint's colour: changing it keeps the pattern.
+  const ink = $('#sc-pat-ink');
+  const setInk = (c, final) => {
+    if (!activePat()) return;
+    state[state.active] = c;
+    styleChanged(state.active, final);
+  };
+  ink.addEventListener('input', () => setInk(ink.value, false));
+  ink.addEventListener('change', () => setInk(ink.value, true));
+  const inkHex = $('#sc-pat-ink-hex');
+  inkHex.addEventListener('change', () => {
+    const v = parseColour(inkHex.value);
+    if (v) setInk(v, true);
+    else renderPatEditor();
+  });
+  // Background: on with the colour last picked; picking a colour turns it on.
+  const bg = $('#sc-pat-bg');
+  const setBg = (c, final) => {
+    if (c) patBgLast = c;
+    editPat((p) => (p.bg = c), final);
+  };
+  $('#sc-pat-bg-on').addEventListener('change', (e) =>
+    setBg(e.target.checked ? bg.value || patBgLast : null, true),
+  );
+  bg.addEventListener('input', () => setBg(bg.value, false));
+  bg.addEventListener('change', () => setBg(bg.value, true));
+  const bgHex = $('#sc-pat-bg-hex');
+  bgHex.addEventListener('change', () => {
+    const t = bgHex.value.trim();
+    if (!t || /^none$/i.test(t)) return setBg(null, true);
+    const v = parseColour(t);
+    if (v) setBg(v, true);
+    else renderPatEditor();
   });
   $('#sc-pat-with').addEventListener('change', (e) =>
     editPat((p) => (p.withShape = e.target.checked)),

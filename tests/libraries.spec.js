@@ -227,6 +227,48 @@ test.describe('pattern paint', () => {
     expect(px.clear).toBeGreaterThan(3000);
   });
 
+  test('the editor’s Colour re-inks it and Background fills behind it', async ({ page }) => {
+    // Colour: the pattern's ink, from the pattern editor itself.
+    await page.fill('#sc-pat-ink-hex', '#ff0000');
+    await page.press('#sc-pat-ink-hex', 'Enter');
+    expect(await paintDef(page, 'a')).toMatchObject({ tag: 'pattern', color: '#ff0000' });
+    await expect(page.locator('#sc-pat-ink')).toHaveValue('#ff0000');
+    // Background: off, see-through; on, a rect behind the tile.
+    await expect(page.locator('#sc-pat-bg-on')).not.toBeChecked();
+    expect((await paintDef(page, 'a')).html).not.toContain('data-sc-bg');
+    await page.check('#sc-pat-bg-on');
+    expect((await paintDef(page, 'a')).html).toContain('fill="#ffffff"');
+    await page.fill('#sc-pat-bg-hex', '#00ff00');
+    await page.press('#sc-pat-bg-hex', 'Enter');
+    const d = await paintDef(page, 'a');
+    expect(d.html).toMatch(/^<rect data-sc-bg="" width="10" height="10" fill="#00ff00"\/?>/);
+    const px = await countPixels(page, [20, 20, 100, 80], {
+      red: 'return a > 10 && r > 200 && g < 60',
+      green: 'return a > 10 && g > 200 && r < 60',
+      clear: 'return a < 10',
+    });
+    expect(px.red).toBeGreaterThan(100);
+    expect(px.green).toBeGreaterThan(1000);
+    expect(px.clear).toBe(0);
+    // Reselected, it reads back; another pattern keeps the background.
+    await select(page, 'b');
+    await select(page, 'a');
+    expect(await page.evaluate(() => window.svgcraft.state.fillPat)).toMatchObject({
+      name: 'Dots',
+      bg: '#00ff00',
+    });
+    expect(await page.evaluate(() => window.svgcraft.state.fillPat.svg)).not.toContain(
+      'data-sc-bg',
+    );
+    await expect(page.locator('#sc-pat-bg-on')).toBeChecked();
+    await page.click('#sc-pat-pick');
+    await page.click('#sc-libpick-pop .sc-libpick-tile[data-id="stripes"]');
+    expect((await paintDef(page, 'a')).html).toContain('fill="#00ff00"');
+    // Off again: see-through.
+    await page.uncheck('#sc-pat-bg-on');
+    expect((await paintDef(page, 'a')).html).not.toContain('data-sc-bg');
+  });
+
   test('reads back on reselect; the picker swaps it keeping scale', async ({ page }) => {
     await page.fill('#sc-pat-scale', '200');
     await page.press('#sc-pat-scale', 'Tab');

@@ -1977,7 +1977,7 @@ Round the corners of a rectangle, all together or one at a time.
 
 ### Patterns
 
-![The pattern editor in Properties' Fill, with Crosshatch picked](docs/help/patterns.png)
+![The pattern editor in Properties' Fill: Crosshatch in dark blue on a yellow background](docs/help/patterns.png)
 
 Fill or stroke a shape with a repeating tile: stripes, dots, bricks, or a
 tile you make.
@@ -1985,13 +1985,22 @@ tile you make.
 1. Pick one from **Fill** (or **Stroke**) → **Pattern** in a drawing
    tool's options bar, or select a shape and, in Properties →
    **Appearance**, set the paint's **Type** to Pattern.
-2. Adjust it in the pattern editor: **Scale**, **Angle**, **Stretch with
-   shape**, or another
-   pattern: click the pattern's name for the library's tiles (the same
-   ones as the Libraries window's Patterns, which marks the one in use).
-   **Custom…** opens that window, to make and manage patterns.
+2. Adjust it in the pattern editor: its **Colour** and **Background**,
+   **Scale**, **Angle**, **Stretch with shape**, or another pattern: click
+   the pattern's name for the library's tiles (the same ones as the
+   Libraries window's Patterns, which marks the one in use). **Custom…**
+   opens that window, to make and manage patterns.
 
 ![The pattern editor's picker open, with the library's patterns as tiles](docs/help/patterns-picker.png)
+
+#### Colours
+
+- **Colour**: the pattern's ink, with a colour picker and a hex (or RGB)
+  field. It's the paint's own colour, so the palette and Appearance's
+  colour field change it too. The built-in patterns draw in it.
+- **Background**: tick it to fill behind the pattern, and pick its colour
+  (or type it). Off, the gaps between the stripes, dots or lines are
+  see-through. Picking another pattern keeps the background.
 
 #### Stretch with shape
 
@@ -2012,12 +2021,14 @@ tile you make.
 
 - The built-ins (stripes, diagonal, dots, grid, checks, crosshatch, waves,
   bricks, triangles) are drawn in the paint's colour, so changing the
-  colour re-inks them.
+  colour re-inks them. A pattern of your own keeps its colours; Background
+  still fills behind it.
 - The tiles start at the shape's top-left corner.
 - As with gradients, each shape gets its own `<pattern>` in its own
   coordinates. Unless **Stretch with shape** is on, its `patternTransform`
   undoes the shape's scale and skew, and is kept so as the shape changes.
-- Patterns export as plain SVG.
+- Patterns export as plain SVG. The background is a rectangle the size of
+  the tile, first inside the `<pattern>`.
 
 ### Libraries
 

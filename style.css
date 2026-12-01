@@ -2454,6 +2454,9 @@ select[data-stroke-dash],
 #sc-selection [data-grad-h] {
   pointer-events: all;
 }
+.sc-pat-label {
+  min-width: 92px;
+}
 .sc-gstop-row[hidden] {
   display: none;
 }
