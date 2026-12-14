@@ -1365,6 +1365,25 @@ Reshape a path, or a basic shape, by moving its points and curve handles.
 - Smooth points keep their handles in line. Alt-drag a handle to break
   one.
 
+#### Cut, copy and the right-click menu
+
+With points picked, Cut, Copy and Delete work on them, not on the whole
+object:
+
+- **Cut** (Ctrl+X) and **Copy** (Ctrl+C): the segments between picked
+  points (both ends picked) go to the clipboard as a path drawn like the
+  original. Cut takes them out, and the path splits where they were;
+  what's either side still meets the cut part's ends.
+- **Delete** (Del): removes the picked points; the path joins up round
+  them.
+- **Object via Copy / Cut**: the segments go to a new object above, as in
+  [Object via Copy / Cut](#object-via-copy-cut).
+- **Right-click** the canvas for a menu of just these: Cut, Copy, Delete
+  Points, Object via Copy, Object via Cut, Corner, Smooth, Simplify… and
+  Deselect Points. With no points picked it's the object's menu as usual.
+- Points picked on several objects (with **All objects**, or a group's
+  shapes) each give their own part.
+
 #### Good to know
 
 - Works on paths with any command (arcs included) and on rectangles,
@@ -2833,8 +2852,8 @@ The new object is selected with the Selection tool.
 
 #### With points picked
 
-- The segments between the points go to a new path, drawn like the
-  original.
+- The segments between the points (both ends picked) go to a new path,
+  drawn like the original: one per object with points picked.
 - **Object via Copy** leaves the original whole.
 - **Object via Cut** takes them out, and the original splits where they were.
 

@@ -262,8 +262,37 @@ const selectionItems = () => [
   { act: 'unlockLayers', when: () => state.sel.some(isLocked) },
 ];
 
+// Points picked with Direct Selection: only what works on those points.
+// Cut, Copy and Object via Copy / Cut take the segments between picked
+// points (src/layer-via.js).
+function pointsMenu() {
+  const n = tools.node;
+  const parts = () => pickedParts().length > 0;
+  return [
+    { act: 'cut', when: parts },
+    { act: 'copy', when: parts },
+    { act: 'delete', label: 'Delete Points' },
+    '-',
+    { act: 'layerViaCopy', when: parts },
+    { act: 'layerViaCut', when: parts },
+    '-',
+    { label: 'Corner', icon: 'crosshairs', run: () => n.setKind('corner') },
+    { label: 'Smooth', icon: 'bezier-curve', run: () => n.setKind('smooth') },
+    { act: 'simplifyPath', when: () => n.picked.length > 2 },
+    '-',
+    {
+      label: 'Deselect Points',
+      run: () => {
+        n.picked = [];
+        n.redraw();
+      },
+    },
+  ];
+}
+
 function canvasMenu(x, y) {
   if (state.tf) return TRANSFORM_ITEMS;
+  if (pointsPicked()) return pointsMenu();
   const here = layersAt(x, y);
   const layersHere = here.length > 1 && {
     sub: 'Objects Here',
@@ -322,8 +351,9 @@ stage.addEventListener('contextmenu', (e) => {
     return;
   if (!curDoc) return;
   // Right-clicking a layer outside the selection selects it first, as a
-  // click with the Move tool would.
-  if (!state.tf) {
+  // click with the Move tool would; not with points picked, which the menu
+  // is for.
+  if (!state.tf && !pointsPicked()) {
     const el = pickLayer(document.elementFromPoint(e.clientX, e.clientY));
     if (el && !state.sel.includes(el)) setSel([el]);
   }

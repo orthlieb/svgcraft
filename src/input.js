@@ -424,6 +424,7 @@ window.addEventListener('keyup', (e) => {
 });
 
 // Clipboard: copy / cut the selection as SVG, paste SVG markup or images.
+// With points picked in Direct Selection, the part between them (src/layer-via.js).
 document.addEventListener('copy', (e) => {
   if (
     e.target.matches?.('input, textarea') ||
@@ -432,8 +433,9 @@ document.addEventListener('copy', (e) => {
     inSource(e)
   )
     return;
-  e.clipboardData.setData('text/plain', serialize({ selection: true }));
   e.preventDefault();
+  const svg = clipboardSvg();
+  if (svg) e.clipboardData.setData('text/plain', svg);
 });
 document.addEventListener('cut', (e) => {
   if (
@@ -443,9 +445,11 @@ document.addEventListener('cut', (e) => {
     inSource(e)
   )
     return;
-  e.clipboardData.setData('text/plain', serialize({ selection: true }));
   e.preventDefault();
-  cmds.delete();
+  const svg = clipboardSvg();
+  if (!svg) return;
+  e.clipboardData.setData('text/plain', svg);
+  cutRemove();
 });
 // Place a pasted image or SVG markup; false when it's neither.
 function pasteData(file, text) {
@@ -473,9 +477,10 @@ document.addEventListener('paste', (e) => {
 // Edit → Cut / Copy / Paste: the same, through the async Clipboard API (the
 // browser may ask first).
 function copySelection(cut) {
-  const svg = serialize({ selection: true });
+  const svg = clipboardSvg();
+  if (!svg) return;
   navigator.clipboard.writeText(svg).then(
-    () => cut && cmds.delete(),
+    () => cut && cutRemove(),
     () => warn(`Couldn’t reach the clipboard: press Ctrl+${cut ? 'X' : 'C'} instead.`),
   );
 }
