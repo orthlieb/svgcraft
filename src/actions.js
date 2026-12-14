@@ -5,6 +5,8 @@
 // Actions: every menu item and button with data-action="name" -------------
 const actions = {
   ...cmds,
+  // With points picked in Direct Selection, Delete takes those points.
+  delete: () => (pointsPicked() ? tools.node.removePicked() : cmds.delete()),
   definePattern,
   layerViaCopy,
   layerViaCut,
@@ -155,11 +157,11 @@ const actionRules = {
   modeGrayscale: () => items().length > 0,
   copy: anySel,
   duplicate: anySel,
-  layerViaCopy: () => anySel() || !!pickedPart(),
+  layerViaCopy: () => anySel() || pickedParts().length > 0,
   groupByColour: () => items().length > 0,
   mergeDown: () => !!mergeTargets(),
   mergeVisible: () => visibleLayers().length >= 2,
-  layerViaCut: () => !!pickedPart() || liftable().length > 0,
+  layerViaCut: () => pickedParts().length > 0 || liftable().length > 0,
   cropToSelection: anySel,
   imageTrace: () => !!traceImage().el,
   cropToDrawing: () => items().length > 0,

@@ -47,13 +47,81 @@ function splitAtPicked(subs, isPicked) {
   return { take: clean(take), keep: clean(keep) };
 }
 
-// With Edit Points: the picked part of its path, or null if no segment has
-// both ends picked.
-function pickedPart() {
-  const t = tools.node;
-  if (state.tool !== 'node' || !t.el || t.picked.length < 2) return null;
-  const part = splitAtPicked(t.subs, (si, ni) => t.isPicked(si, ni));
-  return part.take.length ? part : null;
+// With Direct Selection: each shape's picked part, [{ t, part }], for the
+// shapes with a segment that has both ends picked (none: []).
+function pickedParts() {
+  const n = tools.node;
+  if (state.tool !== 'node' || !n.picked.length) return [];
+  return n.targets
+    .filter((t) => t.el.isConnected)
+    .map((t) => ({ t, part: splitAtPicked(t.subs, (si, ni) => n.isPicked(si, ni, t)) }))
+    .filter((x) => x.part.take.length);
+}
+// Points picked with Direct Selection: Cut, Copy and Delete work on them.
+const pointsPicked = () => state.tool === 'node' && tools.node.picked.length > 0;
+
+// Take the picked parts out of their shapes: what's left of each stays
+// (the paths either side of a taken run still meet), and a shape with
+// nothing left goes.
+function removeParts(parts) {
+  const n = tools.node;
+  for (const { t, part } of parts) {
+    if (part.keep.length) t.subs = part.keep;
+    else {
+      t.el.remove();
+      n.targets = n.targets.filter((x) => x !== t);
+    }
+  }
+  n.picked = [];
+  state.sel = state.sel.filter((el) => el.isConnected);
+  n.write(n.targets.filter((t) => t.el.isConnected));
+}
+
+// The picked parts as SVG for the clipboard, as Copy writes a selection:
+// each a path drawn like its shape, made for a moment beside it.
+function partsSvg(parts) {
+  const made = parts.map(({ t, part }) => {
+    const p = pathLike(t.el, part.take);
+    t.el.after(p);
+    return p;
+  });
+  const sel = state.sel;
+  state.sel = made;
+  try {
+    return serialize({ selection: true });
+  } finally {
+    state.sel = sel;
+    made.forEach((p) => p.remove());
+  }
+}
+
+// What Copy and Cut put on the clipboard: the picked points' part (with
+// Direct Selection), else the selection. null: nothing to copy (said why).
+function clipboardSvg() {
+  if (pointsPicked()) {
+    const parts = pickedParts();
+    if (!parts.length) {
+      warn('Pick two or more neighbouring points: the segments between them are copied.');
+      return null;
+    }
+    return partsSvg(parts);
+  }
+  return state.sel.length ? serialize({ selection: true }) : null;
+}
+// After Cut has copied: take the picked part out, or delete the selection.
+function cutRemove() {
+  if (pointsPicked()) {
+    const parts = pickedParts();
+    if (
+      refuseLocked(
+        parts.map((x) => x.t.el),
+        'edit',
+      )
+    )
+      return;
+    removeParts(parts);
+    commit();
+  } else cmds.delete();
 }
 
 // A new path drawn like `el` (its style, transform and effects), with the
@@ -80,13 +148,17 @@ function selectNew(els) {
 }
 
 function layerViaCopy() {
-  const part = pickedPart();
-  if (part) {
-    const el = tools.node.el;
-    const p = pathLike(el, part.take);
-    el.after(p);
-    return selectNew([p]);
+  const parts = pickedParts();
+  if (parts.length) {
+    const made = parts.map(({ t, part }) => {
+      const p = pathLike(t.el, part.take);
+      t.el.after(p);
+      return p;
+    });
+    return selectNew(made);
   }
+  if (pointsPicked())
+    return warn('Pick two or more neighbouring points: the segments between them are copied.');
   if (!state.sel.length) return warn('Select objects, or points with Direct Selection, to copy.');
   cmds.duplicate(0);
 }
@@ -99,20 +171,25 @@ const liftable = () =>
   );
 
 function layerViaCut() {
-  const part = pickedPart();
-  if (part) {
-    const t = tools.node;
-    const el = t.el;
-    if (refuseLocked([el], 'edit')) return;
-    const p = pathLike(el, part.take);
-    el.after(p);
-    if (part.keep.length) {
-      t.subs = part.keep;
-      t.picked = [];
-      t.write();
-    } else t.el.remove();
-    return selectNew([p]);
+  const parts = pickedParts();
+  if (parts.length) {
+    if (
+      refuseLocked(
+        parts.map((x) => x.t.el),
+        'edit',
+      )
+    )
+      return;
+    const made = parts.map(({ t, part }) => {
+      const p = pathLike(t.el, part.take);
+      t.el.after(p);
+      return p;
+    });
+    removeParts(parts);
+    return selectNew(made);
   }
+  if (pointsPicked())
+    return warn('Pick two or more neighbouring points: the segments between them are cut.');
   const els = inDocOrder(liftable());
   if (!els.length)
     return warn('Pick a shape inside a group (Ctrl/⌘-click it), or points with Direct Selection.');
